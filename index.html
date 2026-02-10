@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Kindergarten Math (3rd Grading 1st Periodical Exam)</title>
+    <style>
+        body { font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif; background-color: #E8F5E9; padding: 20px; }
+        .container { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); max-width: 800px; margin: auto; border: 5px solid #FFD600; }
+        
+        h1 { color: #2E7D32; text-align: center; font-size: 28px; margin-bottom: 5px; }
+        .instruction-box { background: #FFF9C4; padding: 12px; border-radius: 10px; border: 2px dashed #FBC02D; margin: 10px 0 15px 0; color: #5D4037; font-size: 14px; line-height: 1.5; }
+        .section-header { background: #E1F5FE; color: #0277BD; padding: 6px; border-radius: 8px; margin-top: 15px; font-size: 18px; text-align: center; font-weight: bold; }
+        
+        .student-info-top { margin-bottom: 15px; padding: 10px; background: #F3E5F5; border-radius: 10px; text-align: center; }
+        input[type="text"] { padding: 8px; border-radius: 8px; border: 2px solid #9C27B0; width: 280px; font-size: 16px; text-align: center; }
+        
+        .question { margin-bottom: 8px; padding: 10px; border-left: 5px solid #4CAF50; background: #F1F8E9; border-radius: 0 10px 10px 0; }
+        .question p { font-size: 17px; margin: 0 0 5px 0; font-weight: bold; color: #333; }
+
+        .bubble-container { display: flex; gap: 8px; flex-wrap: wrap; }
+        .bubble-container label { cursor: pointer; }
+        .bubble-container input[type="radio"] { display: none; } 
+        .bubble { display: inline-block; padding: 5px 18px; background-color: #ffffff; border: 2px solid #4CAF50; border-radius: 50px; font-size: 15px; font-weight: bold; color: #4CAF50; transition: 0.2s; }
+        .bubble-container input[type="radio"]:checked + .bubble { background-color: #4CAF50; color: white; transform: scale(1.05); }
+
+        /* RESULT RECORD STYLES */
+        #result { display: none; text-align: left; padding: 30px; border: 5px solid #FFD600; background: #fff; border-radius: 15px; }
+        .record-header { text-align: center; margin-bottom: 10px; border-bottom: 3px solid #FFD600; padding-bottom: 5px; }
+        .score-top-box { text-align: center; margin: 10px 0; padding: 10px; background: #FFFDE7; border: 2px solid #FFD600; font-size: 24px; font-weight: bold; color: #F57F17; border-radius: 10px; }
+        .student-data { font-size: 18px; margin-bottom: 15px; font-weight: bold; text-transform: uppercase; color: #333; }
+        
+        table { width: 100%; border-collapse: collapse; font-family: 'Arial', sans-serif; }
+        th, td { border: 1px solid #FFD600; padding: 6px; font-size: 11px; }
+        th { background-color: #FFF9C4; text-align: center; color: #5D4037; }
+        .td-center { text-align: center; }
+        
+        .status-check { color: #2E7D32; font-size: 16px; font-weight: bold; text-align: center; }
+        .status-wrong { color: #D32F2F; font-size: 16px; font-weight: bold; text-align: center; }
+
+        .btn-finish { padding: 12px 30px; border: none; border-radius: 50px; cursor: pointer; font-size: 18px; font-weight: bold; margin: 30px auto; display: block; background-color: #4CAF50; color: white; box-shadow: 0 4px #2E7D32; }
+        .btn-print { background-color: #2196F3; color: white; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-weight: bold; border: none; display: block; margin: 25px auto; }
+
+        @media print {
+            @page { size: letter portrait; margin: 0.4in; }
+            body { background: white; padding: 0; margin: 0; }
+            .container { border: none; box-shadow: none; width: 100%; max-width: 100%; padding: 0; margin: 0; }
+            #quiz-form, .btn-print, h1, #subTitle, .instruction-box { display: none !important; }
+            #result { display: block !important; border: 4px solid #FFD600 !important; width: 7.7in; margin: auto; box-sizing: border-box; }
+            table { width: 100%; table-layout: fixed; }
+            th, td { word-wrap: break-word; padding: 4px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 id="mainTitle">Kindergarten Mathematics</h1>
+    <p id="subTitle" style="text-align:center; font-weight:bold; color:#2E7D32; margin-top:0;">( One More, One Less & Ordinal Numbers )</p>
+    
+    <div id="quiz-form">
+        <div class="student-info-top">
+            <label><b>Student Name:</b></label><br>
+            <input type="text" id="studentName" placeholder="Enter Full Name">
+        </div>
+
+        <div class="section-header">Part 1: One More (+1)</div>
+        <div class="instruction-box">
+            <b>Instructions:</b> Look at the number. What number comes <b>after</b> it? Add one more!
+        </div>
+        <div id="section1-questions"></div>
+
+        <div class="section-header">Part 2: One Less (-1)</div>
+        <div class="instruction-box">
+            <b>Instructions:</b> Look at the number. What number comes <b>before</b> it? Take one away!
+        </div>
+        <div id="section2-questions"></div>
+
+        <div class="section-header">Part 3: Ordinal Numbers (Position)</div>
+        <div class="instruction-box">
+            <b>Instructions:</b> Identify the position of the object in the line. Is it 1st, 2nd, or 3rd?
+        </div>
+        <div id="section3-questions"></div>
+
+        <button class="btn-finish" onclick="calculateScore()">SUBMIT MY MATH EXAM 🏁</button>
+    </div>
+
+    <div id="result">
+        <div class="record-header">
+            <h2 style="margin:0; font-size: 22px; color: #F57F17;">MATH EXAMINATION RECORD</h2>
+            <p style="margin:2px 0; font-size: 14px;">3rd Grading - 1st Periodical Exam</p>
+        </div>
+
+        <div class="score-top-box">
+            FINAL SCORE: <span id="scoreVal"></span> / 25
+        </div>
+
+        <div class="student-data" id="topNameDisplay">NAME: </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th width="8%">No.</th>
+                    <th width="52%">Item Description</th>
+                    <th width="15%">Answer</th>
+                    <th width="15%">Key</th>
+                    <th width="10%">Status</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+
+        <div style="margin-top: 40px; display: flex; justify-content: space-between; font-size: 14px;">
+            <div style="text-align:center;">
+                <p>__________________________</p>
+                <p>Teacher's Signature</p>
+            </div>
+            <div style="text-align:center;">
+                <p>__________________________</p>
+                <p>Date Recorded</p>
+            </div>
+        </div>
+        
+        <button class="btn-print" onclick="window.print()">🖨️ Print for Records</button>
+    </div>
+</div>
+
+<script>
+    const section1 = [
+        { q: "1. What is 1 more than 5? 🖐️", o: ["4", "6", "7"], a: "6" },
+        { q: "2. What is 1 more than 9? 🍎", o: ["8", "10", "11"], a: "10" },
+        { q: "3. There are 2 birds. 1 more joins them. Now there are...", o: ["1", "3", "4"], a: "3" },
+        { q: "4. What is 1 more than 0?", o: ["1", "2", "3"], a: "1" },
+        { q: "5. What is 1 more than 14?", o: ["13", "15", "16"], a: "15" },
+        { q: "6. I have 7 cookies. Mom gives me 1 more. I have...", o: ["6", "8", "9"], a: "8" },
+        { q: "7. What is 1 more than 19?", o: ["18", "20", "21"], a: "20" },
+        { q: "8. What is 1 more than 3?", o: ["2", "4", "5"], a: "4" }
+    ];
+
+    const section2 = [
+        { q: "9. What is 1 less than 5?", o: ["4", "6", "3"], a: "4" },
+        { q: "10. What is 1 less than 10?", o: ["9", "11", "8"], a: "9" },
+        { q: "11. I have 3 balloons. 1 pops! 🎈 Now I have...", o: ["2", "4", "1"], a: "2" },
+        { q: "12. What is 1 less than 1?", o: ["0", "2", "1"], a: "0" },
+        { q: "13. What is 1 less than 15?", o: ["14", "16", "13"], a: "14" },
+        { q: "14. There are 8 cars. 1 drives away. 🚗 Now there are...", o: ["7", "9", "6"], a: "7" },
+        { q: "15. What is 1 less than 20?", o: ["19", "21", "18"], a: "19" },
+        { q: "16. What is 1 less than 7?", o: ["6", "8", "5"], a: "6" }
+    ];
+
+    const section3 = [
+        { q: "17. Which is the FIRST letter? (A, B, C)", o: ["A", "B", "C"], a: "A" },
+        { q: "18. In (☀️, 🌙, ⭐), which is 2nd?", o: ["☀️", "🌙", "⭐"], a: "🌙" },
+        { q: "19. The number after 1st is...", o: ["2nd", "3rd", "4th"], a: "2nd" },
+        { q: "20. Which is the LAST in (🍎, 🍌, 🍇)?", o: ["1st", "2nd", "3rd"], a: "3rd" },
+        { q: "21. If you are 3rd in line, how many people are in front of you?", o: ["1", "2", "3"], a: "2" },
+        { q: "22. Which ordinal means number 4?", o: ["4th", "3rd", "5th"], a: "4th" },
+        { q: "23. In (🐶, 🐱, 🐭, 🐰), the rabbit is...", o: ["3rd", "4th", "2nd"], a: "4th" },
+        { q: "24. What comes before 2nd?", o: ["1st", "3rd", "Last"], a: "1st" },
+        { q: "25. Which ordinal means number 5?", o: ["4th", "5th", "6th"], a: "5th" }
+    ];
+
+    function render(data, containerId, offset) {
+        const container = document.getElementById(containerId);
+        data.forEach((item, index) => {
+            let optionsHtml = item.o.map(opt => `
+                <label>
+                    <input type="radio" name="q${index + offset}" value="${opt}">
+                    <span class="bubble">${opt}</span>
+                </label>
+            `).join('');
+            container.innerHTML += `<div class="question"><p>${item.q}</p><div class="bubble-container">${optionsHtml}</div></div>`;
+        });
+    }
+
+    render(section1, 'section1-questions', 0);
+    render(section2, 'section2-questions', 8);
+    render(section3, 'section3-questions', 16);
+
+    function calculateScore() {
+        const nameInput = document.getElementById('studentName').value;
+        const name = nameInput ? nameInput.toUpperCase() : "STUDENT";
+        let score = 0;
+        let tableRows = "";
+        const all = [...section1, ...section2, ...section3];
+
+        all.forEach((item, index) => {
+            let selected = document.querySelector(`input[name="q${index}"]:checked`);
+            let ans = selected ? selected.value : "---";
+            let correct = (ans === item.a);
+            if (correct) score++;
+            
+            tableRows += `
+                <tr>
+                    <td class="td-center">${index + 1}</td>
+                    <td>${item.q}</td>
+                    <td class="td-center">${ans}</td>
+                    <td class="td-center">${item.a}</td>
+                    <td class="${correct ? 'status-check' : 'status-wrong'}">${correct ? '✔' : '✘'}</td>
+                </tr>`;
+        });
+
+        document.getElementById('quiz-form').style.display = 'none';
+        document.getElementById('mainTitle').style.display = 'none';
+        document.getElementById('subTitle').style.display = 'none';
+        document.getElementById('result').style.display = 'block';
+        
+        document.getElementById('topNameDisplay').innerText = "NAME: " + name;
+        document.getElementById('scoreVal').innerText = score;
+        document.getElementById('tableBody').innerHTML = tableRows;
+        window.scrollTo(0,0);
+    }
+</script>
+
+</body>
+</html>
